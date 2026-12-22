@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Guide de contribution
+    url: https://github.com/S-dev237/helios-mobile/blob/master/CONTRIBUTING.md
+    about: Comment proposer un changement et les conditions pour qu'il entre dans master.

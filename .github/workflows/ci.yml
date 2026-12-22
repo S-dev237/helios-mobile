@@ -1,0 +1,62 @@
+# Les vérifications qu'une pull request doit réussir avant d'entrer dans master.
+# Leurs noms (« Application » et « Serveur ») sont exigés par la protection de master : les renommer oblige à
+# mettre à jour la protection dans Settings > Branches.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  app:
+    name: Application
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Lint
+        run: npm run lint
+      - name: Types
+        run: npm run typecheck
+      - name: Tests et contrat
+        run: npm test
+      - name: Dépendances compatibles avec le SDK Expo
+        run: npx expo-doctor
+
+  server:
+    name: Serveur
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: server
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: server/package-lock.json
+      - run: npm ci
+      - name: Types
+        run: npm run typecheck
+      - name: PostgreSQL et Mosquitto
+        run: npm run services
+      - name: Tests
+        run: npm test
+      - name: Build
+        run: npm run build

@@ -1,0 +1,36 @@
+name: Bug
+description: Quelque chose ne marche pas comme prévu.
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: Ce qui se passe
+      description: Ce que vous avez vu, et ce que vous attendiez à la place.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Pour le reproduire
+      placeholder: |
+        1. Ouvrir l'onglet Production
+        2. Choisir « 30 jours »
+        3. ...
+    validations:
+      required: true
+  - type: dropdown
+    id: mode
+    attributes:
+      label: Mode
+      options: [Simulation, Serveur de référence (npm run server), Serveur Helios]
+  - type: input
+    id: device
+    attributes:
+      label: Appareil
+      placeholder: Android 15, Pixel 7, Expo Go
+  - type: textarea
+    id: logs
+    attributes:
+      label: Captures ou journaux
+      description: Facultatif, mais ça aide beaucoup.
