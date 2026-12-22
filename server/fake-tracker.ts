@@ -91,7 +91,7 @@ export class FakeTracker {
   }
 
   /** One exchange with the network, in the order ChirpStack makes it: the frame, the acknowledgement, then a command. */
-  async speak(frame: Frame, { id, answerDelay = ANSWER_DELAY }: { id?: string; answerDelay?: number } = {}): Promise<void> {
+  async speak(frame: Frame, { id, answerDelay = ANSWER_DELAY, past = false }: { id?: string; answerDelay?: number; past?: boolean } = {}): Promise<void> {
     if (this.silent) return;
     const time = new Date(frame.receivedAt).toISOString();
     const deviceInfo = { applicationId: this.root.split('/')[1], applicationName: 'helios', deviceName: 'helios-1', devEui: this.devEui };
@@ -99,6 +99,8 @@ export class FakeTracker {
     const data = encodeFrame({ ...frame, cycleMinutes: Math.round(this.configAt(frame.at).cyclePeriodS / 60) }).toString('base64');
     await this.publish('up', { deduplicationId, time, deviceInfo, fPort: FRAME_PORT, data, rxInfo: [{ gatewayId: '0016c001f1000001', rssi: -97, snr: 7.5 }] });
 
+    // A command asked for today is not for yesterday's tracker.
+    if (past) return;
     if (this.received) {
       const { id: queueItemId } = this.received;
       this.received = null;
@@ -164,7 +166,7 @@ async function main(): Promise<void> {
     const frames = tracker.framesBetween(sentUntil + 1, now);
     for (const [index, frame] of frames.entries()) {
       const live = index === frames.length - 1;
-      await tracker.speak(frame, { answerDelay: live ? ANSWER_DELAY : 0 });
+      await tracker.speak(frame, { past: !live });
       sentUntil = frame.at;
       if (live) console.log(`${new Date(frame.at).toLocaleTimeString('fr')}  ${frame.state}  ${frame.power.mobile} W  ${frame.faults.join(', ')}${frames.length > 1 ? `  (${frames.length} frames)` : ''}`);
     }
