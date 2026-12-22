@@ -1,0 +1,7 @@
+[Unit]
+Description=Helios: renew the certificate, which lasts six days
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/opt/helios/certbot/bin/certbot renew -q --config-dir /etc/helios/letsencrypt --work-dir /var/lib/helios-cert --logs-dir /var/log/helios-cert

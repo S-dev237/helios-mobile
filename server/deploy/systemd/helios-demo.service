@@ -1,0 +1,20 @@
+[Unit]
+Description=Helios: simulated tracker, until the real one is there
+After=mosquitto.service helios-server.service
+StartLimitIntervalSec=0
+
+[Service]
+User=helios
+EnvironmentFile=/etc/helios/demo.env
+ExecStart=/usr/bin/node --max-old-space-size=96 /opt/helios/fake-tracker.cjs --history 10
+Restart=always
+RestartSec=30
+MemoryMax=160M
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+
+[Install]
+WantedBy=multi-user.target

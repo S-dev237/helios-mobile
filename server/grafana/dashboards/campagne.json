@@ -1,0 +1,657 @@
+{
+  "uid": "helios-campagne",
+  "title": "Helios : campagne de mesure",
+  "tags": [
+    "helios"
+  ],
+  "timezone": "Africa/Douala",
+  "schemaVersion": 41,
+  "version": 1,
+  "editable": false,
+  "graphTooltip": 1,
+  "refresh": "15m",
+  "time": {
+    "from": "now-30d",
+    "to": "now"
+  },
+  "links": [
+    {
+      "type": "dashboards",
+      "tags": [
+        "helios"
+      ],
+      "asDropdown": false,
+      "includeVars": true,
+      "keepTime": false,
+      "title": "",
+      "icon": "external link"
+    }
+  ],
+  "templating": {
+    "list": [
+      {
+        "name": "tracker",
+        "label": "Suiveur",
+        "type": "query",
+        "datasource": {
+          "type": "grafana-postgresql-datasource",
+          "uid": "helios"
+        },
+        "query": "select id from trackers order by id",
+        "definition": "select id from trackers order by id",
+        "refresh": 1,
+        "sort": 0,
+        "multi": false,
+        "includeAll": false,
+        "hide": 0
+      }
+    ]
+  },
+  "annotations": {
+    "list": []
+  },
+  "panels": [
+    {
+      "id": 1,
+      "type": "stat",
+      "title": "Gain net du suivi",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "helios"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "helios"
+          },
+          "editorMode": "code",
+          "rawQuery": true,
+          "format": "table",
+          "rawSql": "select (sum(mobile) - sum(tracker) - sum(fixed)) / nullif(sum(fixed), 0) from daily_gain where tracker_id = '$tracker' and day between ($__timeFrom()::timestamptz at time zone 'Africa/Douala')::date and ($__timeTo()::timestamptz at time zone 'Africa/Douala')::date and day < (now() at time zone 'Africa/Douala')::date and not regulated"
+        }
+      ],
+      "description": "(mobile − consommation du suiveur − fixe) ÷ fixe, sur la somme des jours terminés et non régulés.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#E8590C"
+          },
+          "noValue": "–",
+          "unit": "percentunit",
+          "decimals": 1
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "textMode": "value",
+        "wideLayout": true,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "/.*/",
+          "values": false
+        }
+      }
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "Gain brut",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "helios"
+      },
+      "gridPos": {
+        "x": 6,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "helios"
+          },
+          "editorMode": "code",
+          "rawQuery": true,
+          "format": "table",
+          "rawSql": "select (sum(mobile) - sum(fixed)) / nullif(sum(fixed), 0) from daily_gain where tracker_id = '$tracker' and day between ($__timeFrom()::timestamptz at time zone 'Africa/Douala')::date and ($__timeTo()::timestamptz at time zone 'Africa/Douala')::date and day < (now() at time zone 'Africa/Douala')::date and not regulated"
+        }
+      ],
+      "description": "(mobile − fixe) ÷ fixe, sur les mêmes jours.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#403D3B"
+          },
+          "noValue": "–",
+          "unit": "percentunit",
+          "decimals": 1
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "textMode": "value",
+        "wideLayout": true,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "/.*/",
+          "values": false
+        }
+      }
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "Part du suiveur",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "helios"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "helios"
+          },
+          "editorMode": "code",
+          "rawQuery": true,
+          "format": "table",
+          "rawSql": "select sum(tracker) / nullif(sum(mobile), 0) from daily_gain where tracker_id = '$tracker' and day between ($__timeFrom()::timestamptz at time zone 'Africa/Douala')::date and ($__timeTo()::timestamptz at time zone 'Africa/Douala')::date and day < (now() at time zone 'Africa/Douala')::date and not regulated"
+        }
+      ],
+      "description": "Consommation du suiveur ÷ production du panneau mobile.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#403D3B"
+          },
+          "noValue": "–",
+          "unit": "percentunit",
+          "decimals": 1
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "textMode": "value",
+        "wideLayout": true,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "/.*/",
+          "values": false
+        }
+      }
+    },
+    {
+      "id": 4,
+      "type": "stat",
+      "title": "Jours comptés",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "helios"
+      },
+      "gridPos": {
+        "x": 18,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "helios"
+          },
+          "editorMode": "code",
+          "rawQuery": true,
+          "format": "table",
+          "rawSql": "select count(*) from daily_gain where tracker_id = '$tracker' and day between ($__timeFrom()::timestamptz at time zone 'Africa/Douala')::date and ($__timeTo()::timestamptz at time zone 'Africa/Douala')::date and day < (now() at time zone 'Africa/Douala')::date and not regulated"
+        }
+      ],
+      "description": "Jours terminés, sans ceux où la batterie a limité le courant.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#403D3B"
+          },
+          "noValue": "–"
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "textMode": "value",
+        "wideLayout": true,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "/.*/",
+          "values": false
+        }
+      }
+    },
+    {
+      "id": 5,
+      "type": "barchart",
+      "title": "Énergie par jour",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "helios"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 4,
+        "w": 24,
+        "h": 9
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "helios"
+          },
+          "editorMode": "code",
+          "rawQuery": true,
+          "format": "table",
+          "rawSql": "select to_char(day, 'DD/MM') || case when regulated then '*' else '' end as \"Jour\", mobile as \"Panneau mobile\", fixed as \"Panneau fixe\" from daily_gain where tracker_id = '$tracker' and day between ($__timeFrom()::timestamptz at time zone 'Africa/Douala')::date and ($__timeTo()::timestamptz at time zone 'Africa/Douala')::date and day < (now() at time zone 'Africa/Douala')::date order by day"
+        }
+      ],
+      "description": "* : la batterie, pleine, a limité le courant ce jour-là. Il ne compte pas dans les gains de la campagne.",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "watth",
+          "custom": {
+            "fillOpacity": 100,
+            "lineWidth": 0,
+            "axisBorderShow": false
+          },
+          "min": 0
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Panneau mobile"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#E8590C"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Panneau fixe"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#6B7480"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "xField": "Jour",
+        "orientation": "vertical",
+        "stacking": "none",
+        "groupWidth": 0.75,
+        "barWidth": 0.92,
+        "barRadius": 0.1,
+        "showValue": "never",
+        "xTickLabelRotation": 0,
+        "xTickLabelSpacing": 60,
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      }
+    },
+    {
+      "id": 6,
+      "type": "barchart",
+      "title": "Gain net par jour",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "helios"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 13,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "helios"
+          },
+          "editorMode": "code",
+          "rawQuery": true,
+          "format": "table",
+          "rawSql": "select to_char(day, 'DD/MM') || case when regulated then '*' else '' end as \"Jour\", net_gain as \"Gain net\" from daily_gain where tracker_id = '$tracker' and day between ($__timeFrom()::timestamptz at time zone 'Africa/Douala')::date and ($__timeTo()::timestamptz at time zone 'Africa/Douala')::date and day < (now() at time zone 'Africa/Douala')::date order by day"
+        }
+      ],
+      "description": "* : la batterie, pleine, a limité le courant ce jour-là. Il ne compte pas dans les gains de la campagne.",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "custom": {
+            "fillOpacity": 100,
+            "lineWidth": 0,
+            "axisBorderShow": false
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Gain net"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#E8590C"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "xField": "Jour",
+        "orientation": "vertical",
+        "stacking": "none",
+        "groupWidth": 0.75,
+        "barWidth": 0.6,
+        "barRadius": 0.1,
+        "showValue": "never",
+        "xTickLabelRotation": 0,
+        "xTickLabelSpacing": 60,
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": false
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      }
+    },
+    {
+      "id": 7,
+      "type": "barchart",
+      "title": "Consommation du suiveur par jour",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "helios"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 13,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "helios"
+          },
+          "editorMode": "code",
+          "rawQuery": true,
+          "format": "table",
+          "rawSql": "select to_char(day, 'DD/MM') || case when regulated then '*' else '' end as \"Jour\", tracker as \"Suiveur\" from daily_gain where tracker_id = '$tracker' and day between ($__timeFrom()::timestamptz at time zone 'Africa/Douala')::date and ($__timeTo()::timestamptz at time zone 'Africa/Douala')::date and day < (now() at time zone 'Africa/Douala')::date order by day"
+        }
+      ],
+      "description": "* : la batterie, pleine, a limité le courant ce jour-là. Il ne compte pas dans les gains de la campagne.",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "watth",
+          "custom": {
+            "fillOpacity": 100,
+            "lineWidth": 0,
+            "axisBorderShow": false
+          },
+          "min": 0
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Suiveur"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#403D3B"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "xField": "Jour",
+        "orientation": "vertical",
+        "stacking": "none",
+        "groupWidth": 0.75,
+        "barWidth": 0.6,
+        "barRadius": 0.1,
+        "showValue": "never",
+        "xTickLabelRotation": 0,
+        "xTickLabelSpacing": 60,
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": false
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      }
+    },
+    {
+      "id": 8,
+      "type": "table",
+      "title": "Jour par jour",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "helios"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 21,
+        "w": 24,
+        "h": 11
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "helios"
+          },
+          "editorMode": "code",
+          "rawQuery": true,
+          "format": "table",
+          "rawSql": "select to_char(day, 'DD/MM/YYYY') as \"Jour\", mobile as \"Mobile\", fixed as \"Fixe\", tracker as \"Suiveur\", gross_gain as \"Gain brut\", net_gain as \"Gain net\", tracker_share as \"Part du suiveur\", case when regulated then 'oui' else 'non' end as \"Régulé\" from daily_gain where tracker_id = '$tracker' and day between ($__timeFrom()::timestamptz at time zone 'Africa/Douala')::date and ($__timeTo()::timestamptz at time zone 'Africa/Douala')::date and day < (now() at time zone 'Africa/Douala')::date order by day desc"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "Rien sur cette période",
+          "custom": {
+            "align": "left",
+            "minWidth": 80
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Mobile"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "watth"
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Fixe"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "watth"
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Suiveur"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "watth"
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Gain brut"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percentunit"
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Gain net"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percentunit"
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Part du suiveur"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percentunit"
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm"
+      }
+    }
+  ]
+}

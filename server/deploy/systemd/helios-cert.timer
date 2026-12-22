@@ -1,0 +1,10 @@
+[Unit]
+Description=Helios: look at the certificate four times a day
+
+[Timer]
+OnCalendar=00/6:20
+RandomizedDelaySec=20min
+Persistent=yes
+
+[Install]
+WantedBy=timers.target

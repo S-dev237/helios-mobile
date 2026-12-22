@@ -1,0 +1,903 @@
+{
+  "uid": "helios-etat",
+  "title": "Helios : état",
+  "tags": [
+    "helios"
+  ],
+  "timezone": "Africa/Douala",
+  "schemaVersion": 41,
+  "version": 1,
+  "editable": false,
+  "graphTooltip": 1,
+  "refresh": "1m",
+  "time": {
+    "from": "now-24h",
+    "to": "now"
+  },
+  "links": [
+    {
+      "type": "dashboards",
+      "tags": [
+        "helios"
+      ],
+      "asDropdown": false,
+      "includeVars": true,
+      "keepTime": false,
+      "title": "",
+      "icon": "external link"
+    }
+  ],
+  "templating": {
+    "list": [
+      {
+        "name": "tracker",
+        "label": "Suiveur",
+        "type": "query",
+        "datasource": {
+          "type": "grafana-postgresql-datasource",
+          "uid": "helios"
+        },
+        "query": "select id from trackers order by id",
+        "definition": "select id from trackers order by id",
+        "refresh": 1,
+        "sort": 0,
+        "multi": false,
+        "includeAll": false,
+        "hide": 0
+      }
+    ]
+  },
+  "annotations": {
+    "list": []
+  },
+  "panels": [
+    {
+      "id": 1,
+      "type": "stat",
+      "title": "État",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "helios"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 5,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "helios"
+          },
+          "editorMode": "code",
+          "rawQuery": true,
+          "format": "table",
+          "rawSql": "select state from frames where tracker_id = '$tracker' order by received_at desc limit 1"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#403D3B"
+          },
+          "noValue": "–",
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "tracking": {
+                  "text": "Suivi",
+                  "index": 0
+                },
+                "sleep": {
+                  "text": "Veille",
+                  "index": 1
+                },
+                "hibernation": {
+                  "text": "Hibernation",
+                  "index": 2
+                },
+                "safety": {
+                  "text": "Sécurité",
+                  "index": 3
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "textMode": "value",
+        "wideLayout": true,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "/.*/",
+          "values": false
+        }
+      }
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "Dernier contact",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "helios"
+      },
+      "gridPos": {
+        "x": 5,
+        "y": 0,
+        "w": 5,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "helios"
+          },
+          "editorMode": "code",
+          "rawQuery": true,
+          "format": "table",
+          "rawSql": "select received_at from frames where tracker_id = '$tracker' order by received_at desc limit 1"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#403D3B"
+          },
+          "noValue": "–",
+          "unit": "dateTimeFromNow"
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "textMode": "value",
+        "wideLayout": true,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "/.*/",
+          "values": false
+        }
+      }
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "Batterie",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "helios"
+      },
+      "gridPos": {
+        "x": 10,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "helios"
+          },
+          "editorMode": "code",
+          "rawQuery": true,
+          "format": "table",
+          "rawSql": "select battery_volts from frames where tracker_id = '$tracker' order by received_at desc limit 1"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#403D3B"
+          },
+          "noValue": "–",
+          "unit": "volt",
+          "decimals": 2
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "textMode": "value",
+        "wideLayout": true,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "/.*/",
+          "values": false
+        }
+      }
+    },
+    {
+      "id": 4,
+      "type": "stat",
+      "title": "Alertes en cours",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "helios"
+      },
+      "gridPos": {
+        "x": 14,
+        "y": 0,
+        "w": 5,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "helios"
+          },
+          "editorMode": "code",
+          "rawQuery": true,
+          "format": "table",
+          "rawSql": "select count(*) from alerts where tracker_id = '$tracker' and cleared_at is null"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "noValue": "–",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#403D3B",
+                "value": null
+              },
+              {
+                "color": "#B00020",
+                "value": 1
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "textMode": "value",
+        "wideLayout": true,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "/.*/",
+          "values": false
+        }
+      }
+    },
+    {
+      "id": 5,
+      "type": "stat",
+      "title": "Refusées",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "helios"
+      },
+      "gridPos": {
+        "x": 19,
+        "y": 0,
+        "w": 5,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "helios"
+          },
+          "editorMode": "code",
+          "rawQuery": true,
+          "format": "table",
+          "rawSql": "select count(*) from rejected_frames where $__timeFilter(received_at)"
+        }
+      ],
+      "description": "Trames reçues mais illisibles, sur la période choisie, tous appareils confondus.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "noValue": "–",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#403D3B",
+                "value": null
+              },
+              {
+                "color": "#B00020",
+                "value": 1
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "textMode": "value",
+        "wideLayout": true,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "/.*/",
+          "values": false
+        }
+      }
+    },
+    {
+      "id": 6,
+      "type": "timeseries",
+      "title": "Tension de la batterie",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "helios"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 4,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "helios"
+          },
+          "editorMode": "code",
+          "rawQuery": true,
+          "format": "time_series",
+          "rawSql": "select at as time, battery_volts as \"Batterie\" from frames where tracker_id = '$tracker' and $__timeFilter(at) order by at"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "volt",
+          "noValue": "Aucune mesure sur cette période",
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "fillOpacity": 0,
+            "showPoints": "auto",
+            "pointSize": 4,
+            "insertNulls": 7200000,
+            "axisBorderShow": false,
+            "axisGridShow": true
+          },
+          "decimals": 1
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Batterie"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#403D3B"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": false
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      }
+    },
+    {
+      "id": 7,
+      "type": "timeseries",
+      "title": "Températures",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "helios"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 4,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "helios"
+          },
+          "editorMode": "code",
+          "rawQuery": true,
+          "format": "time_series",
+          "rawSql": "select at as time, temperature_mobile as \"Panneau mobile\", temperature_fixed as \"Panneau fixe\", temperature_ambient as \"Air\" from frames where tracker_id = '$tracker' and $__timeFilter(at) order by at"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "celsius",
+          "noValue": "Aucune mesure sur cette période",
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "fillOpacity": 0,
+            "showPoints": "auto",
+            "pointSize": 4,
+            "insertNulls": 7200000,
+            "axisBorderShow": false,
+            "axisGridShow": true
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Panneau mobile"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#E8590C"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Panneau fixe"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#6B7480"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Air"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#403D3B"
+                }
+              },
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dash",
+                  "dash": [
+                    6,
+                    6
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      }
+    },
+    {
+      "id": 8,
+      "type": "timeseries",
+      "title": "Puissance du signal radio (RSSI)",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "helios"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 12,
+        "w": 12,
+        "h": 7
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "helios"
+          },
+          "editorMode": "code",
+          "rawQuery": true,
+          "format": "time_series",
+          "rawSql": "select at as time, rssi as \"RSSI\" from frames where tracker_id = '$tracker' and $__timeFilter(at) order by at"
+        }
+      ],
+      "description": "Celui de la passerelle qui reçoit le mieux. En dessous de −120 dBm, la liaison devient fragile.",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "dBm",
+          "noValue": "Aucune mesure sur cette période",
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "fillOpacity": 0,
+            "showPoints": "auto",
+            "pointSize": 4,
+            "insertNulls": 7200000,
+            "axisBorderShow": false,
+            "axisGridShow": true,
+            "axisSoftMin": -130,
+            "axisSoftMax": -60
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "RSSI"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#403D3B"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": false
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      }
+    },
+    {
+      "id": 9,
+      "type": "timeseries",
+      "title": "Rapport signal sur bruit (SNR)",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "helios"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 12,
+        "w": 12,
+        "h": 7
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "helios"
+          },
+          "editorMode": "code",
+          "rawQuery": true,
+          "format": "time_series",
+          "rawSql": "select at as time, snr as \"SNR\" from frames where tracker_id = '$tracker' and $__timeFilter(at) order by at"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "dB",
+          "noValue": "Aucune mesure sur cette période",
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "fillOpacity": 0,
+            "showPoints": "auto",
+            "pointSize": 4,
+            "insertNulls": 7200000,
+            "axisBorderShow": false,
+            "axisGridShow": true,
+            "axisSoftMin": -20,
+            "axisSoftMax": 15
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "SNR"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#403D3B"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": false
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      }
+    },
+    {
+      "id": 10,
+      "type": "table",
+      "title": "Alertes",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "helios"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 19,
+        "w": 14,
+        "h": 9
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "helios"
+          },
+          "editorMode": "code",
+          "rawQuery": true,
+          "format": "table",
+          "rawSql": "select rule as \"Alerte\", raised_at as \"Début\", cleared_at as \"Fin\", acknowledged_at as \"Acquittée\" from alerts where tracker_id = '$tracker' and raised_at <= $__timeTo()::timestamptz and coalesce(cleared_at, 'infinity') >= $__timeFrom()::timestamptz order by raised_at desc"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "Aucune alerte sur cette période",
+          "custom": {
+            "align": "left",
+            "minWidth": 80
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Alerte"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "silent": {
+                        "text": "Système muet",
+                        "index": 0
+                      },
+                      "servo_overcurrent": {
+                        "text": "Servomoteur en surintensité",
+                        "index": 1
+                      },
+                      "battery_low": {
+                        "text": "Batterie mobile faible",
+                        "index": 2
+                      },
+                      "clock_unreliable": {
+                        "text": "Horloge non fiable",
+                        "index": 3
+                      },
+                      "homing_failed": {
+                        "text": "Prise d’origine impossible",
+                        "index": 4
+                      },
+                      "panel_overheat": {
+                        "text": "Panneau trop chaud",
+                        "index": 5
+                      },
+                      "correction_saturated": {
+                        "text": "Correction en butée",
+                        "index": 6
+                      },
+                      "homing_drift": {
+                        "text": "Pas perdus sur l’inclinaison",
+                        "index": 7
+                      },
+                      "peripheral_missing": {
+                        "text": "Périphérique absent",
+                        "index": 8
+                      },
+                      "motion_voltage_drop": {
+                        "text": "Chute de tension en mouvement",
+                        "index": 9
+                      },
+                      "ldr_inconsistent": {
+                        "text": "Mesures LDR incohérentes",
+                        "index": 10
+                      },
+                      "gps_missing": {
+                        "text": "Localisation absente",
+                        "index": 11
+                      },
+                      "sd_failure": {
+                        "text": "Carte microSD en défaut",
+                        "index": 12
+                      },
+                      "low_production": {
+                        "text": "Production anormalement basse",
+                        "index": 13
+                      },
+                      "tracker_consumption": {
+                        "text": "Suiveur trop gourmand",
+                        "index": 14
+                      },
+                      "mobile_ratio_declining": {
+                        "text": "Avantage du suivi en baisse",
+                        "index": 15
+                      },
+                      "battery_regulated": {
+                        "text": "Batterie en régulation",
+                        "index": 16
+                      },
+                      "correction_suspended": {
+                        "text": "Correction suspendue",
+                        "index": 17
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "custom.minWidth",
+                "value": 210
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Fin"
+            },
+            "properties": [
+              {
+                "id": "noValue",
+                "value": "en cours"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Acquittée"
+            },
+            "properties": [
+              {
+                "id": "noValue",
+                "value": "non"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm"
+      }
+    },
+    {
+      "id": 11,
+      "type": "table",
+      "title": "Trames refusées",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "helios"
+      },
+      "gridPos": {
+        "x": 14,
+        "y": 19,
+        "w": 10,
+        "h": 9
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "helios"
+          },
+          "editorMode": "code",
+          "rawQuery": true,
+          "format": "table",
+          "rawSql": "select received_at as \"Reçue\", dev_eui as \"Appareil\", reason as \"Raison\" from rejected_frames where $__timeFilter(received_at) order by received_at desc limit 100"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "Aucune trame refusée sur cette période",
+          "custom": {
+            "align": "left",
+            "minWidth": 80
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm"
+      }
+    }
+  ]
+}

@@ -30,12 +30,30 @@ yarn-error.*
 .DS_Store
 *.pem
 
-# local env files
-.env*.local
+# local env files (secrets): only the .env.example templates are shared
+.env
+.env.*
+!.env.example
 
 # typescript
 *.tsbuildinfo
-
+.docs/
+.codex-history/
+.claude-code-history/
 # generated native folders
 /ios
 /android
+
+# documentation: everything ignored except README, cahier de conception, dictionnaire de données
+*.md
+/docs/*
+!/docs/serveur/
+/docs/serveur/*
+!/README.md
+!/docs/serveur/conception.md
+!/docs/serveur/dictionnaire-de-donnees.md
+
+# the server's secrets
+server/.env
+!/CONTRIBUTING.md
+!/.github/**/*.md

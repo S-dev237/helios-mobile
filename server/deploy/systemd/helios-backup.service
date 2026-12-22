@@ -1,0 +1,8 @@
+[Unit]
+Description=Helios: back up the database, fourteen days kept
+
+[Service]
+Type=oneshot
+User=postgres
+UMask=0077
+ExecStart=/bin/sh -c 'pg_dump -Fc -f /var/backups/helios/partial helios && mv /var/backups/helios/partial "/var/backups/helios/helios-$(date +%%F).dump" && find /var/backups/helios -name "helios-*.dump" -mtime +14 -delete'

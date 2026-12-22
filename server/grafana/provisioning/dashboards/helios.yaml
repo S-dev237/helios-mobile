@@ -1,0 +1,7 @@
+apiVersion: 1
+providers:
+  - name: helios
+    type: file
+    # The files are the reference: change them, not the copy shown in Grafana.
+    allowUiUpdates: false
+    options: { path: /etc/grafana/helios }

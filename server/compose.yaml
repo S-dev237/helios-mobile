@@ -1,0 +1,46 @@
+# What helios-server needs, on a developer's computer only: ports open to this machine alone, public passwords.
+name: helios
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment: { POSTGRES_DB: helios, POSTGRES_PASSWORD: helios }
+    ports: ['127.0.0.1:5440:5432']
+    volumes:
+      - database:/var/lib/postgresql/data
+      - ./schema.sql:/docker-entrypoint-initdb.d/1-schema.sql:ro
+      - ./dev/database.sql:/docker-entrypoint-initdb.d/2-dev.sql:ro
+    healthcheck: { test: 'pg_isready -h 127.0.0.1 -U postgres -d helios', interval: 2s, retries: 30 }
+    mem_limit: 256m
+  mosquitto:
+    image: eclipse-mosquitto:2
+    ports: ['127.0.0.1:1884:1883']
+    volumes:
+      - broker:/mosquitto/data
+      - ./dev/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+    healthcheck: { test: 'mosquitto_pub -t health -m up', interval: 2s, retries: 15 }
+    mem_limit: 64m
+  grafana:
+    image: grafana/grafana:13.4.0
+    environment:
+      GF_AUTH_ANONYMOUS_ENABLED: 'true'
+      GF_USERS_DEFAULT_THEME: light
+      GF_USERS_DEFAULT_LANGUAGE: fr-FR
+      GF_DATE_FORMATS_FULL_DATE: DD/MM/YYYY HH:mm
+      GF_DATE_FORMATS_INTERVAL_HOUR: DD/MM HH:mm
+      GF_DATE_FORMATS_INTERVAL_DAY: DD/MM
+      GF_PLUGINS_PREINSTALL_DISABLED: 'true'
+      GF_ANALYTICS_REPORTING_ENABLED: 'false'
+      GF_ANALYTICS_CHECK_FOR_UPDATES: 'false'
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /etc/grafana/helios/etat.json
+      HELIOS_DB: postgres:5432
+      HELIOS_DB_PASSWORD: helios
+    ports: ['127.0.0.1:3010:3000']
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./grafana/dashboards:/etc/grafana/helios:ro
+    healthcheck: { test: 'wget -qO- http://127.0.0.1:3000/api/health', interval: 3s, retries: 40 }
+    depends_on: { postgres: { condition: service_healthy } }
+    mem_limit: 384m
+volumes:
+  database:
+  broker:

@@ -1,0 +1,11 @@
+apiVersion: 1
+datasources:
+  - name: Helios
+    uid: helios
+    type: grafana-postgresql-datasource
+    isDefault: true
+    editable: false
+    url: $HELIOS_DB
+    user: helios_grafana
+    jsonData: { database: helios, sslmode: disable, postgresVersion: 1700, maxOpenConns: 5 }
+    secureJsonData: { password: $HELIOS_DB_PASSWORD }
