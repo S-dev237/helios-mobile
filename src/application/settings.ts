@@ -6,7 +6,10 @@ export interface Settings {
   notifications: boolean;
 }
 
-export const DEFAULT_SETTINGS: Settings = { source: 'simulation', serverUrl: '', notifications: false };
+/** Written into the app when it is built (.env). Expo only replaces this exact expression. */
+const SERVER = process.env.EXPO_PUBLIC_HELIOS_SERVER;
+
+export const DEFAULT_SETTINGS: Settings = { source: SERVER ? 'server' : 'simulation', serverUrl: SERVER ?? '', notifications: false };
 
 const SETTINGS_KEY = 'helios.settings';
 const OPERATOR_KEY = 'helios.operatorKey';
