@@ -229,6 +229,17 @@ it('notices silence, by day and by night', async (t) => {
   assert.deepEqual(pushed[1].alert.id, `silent-${night.receivedAt}`);
 });
 
+it('does not obey while it tells the past', async (t) => {
+  const { tracker, operator, speak } = await bench(t);
+  await speak(at(12));
+  await operator.sendCommand({ type: 'cycle', seconds: 600 });
+  await eventually(() => assert.equal(tracker.waiting.length, 1));
+  for (const frame of tracker.framesBetween(at(12, 5), at(12, 10))) await tracker.speak(frame, { past: true });
+  assert.deepEqual([tracker.waiting.length, tracker.obeyed], [1, []]);
+  await speak(at(12, 15));
+  assert.deepEqual(tracker.obeyed, [{ type: 'cycle', seconds: 600 }]);
+});
+
 it('hears of a change of state at once, even at night', async (t) => {
   const { tracker } = await bench(t);
   tracker.provoke('battery_low', at(22, 1));

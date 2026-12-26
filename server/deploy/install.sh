@@ -61,7 +61,7 @@ fi
 sql <<EOF
 revoke all on database helios from public;
 grant connect on database helios to helios_app, helios_grafana;
-alter role helios_app connection limit 15 password '$(password server DATABASE_URL)';
+alter role helios_app connection limit 10 password '$(password server DATABASE_URL)';
 alter role helios_grafana connection limit 10 password '$(sed -n 's/^HELIOS_DB_PASSWORD=//p' /etc/helios/grafana.env)';
 EOF
 

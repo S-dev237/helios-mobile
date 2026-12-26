@@ -1,10 +1,10 @@
 # Contribuer à Helios Mobile
 
 Tout le monde peut contribuer : récupérer le code, l'essayer, commenter, le modifier et pousser ses changements.
-**N'attendez pas le mainteneur.** Si vous avez une idée ou un résultat, venez avec : une pull request qui marche et
+**Ne m'attendez pas .** Si vous avez une idée ou un résultat, venez avec : une pull request qui marche et
 qui montre ce qu'elle améliore fait plus avancer le projet qu'une question restée sans réponse.
 
-Une seule règle ne se discute pas : **personne ne pousse directement sur `master`**, pas même le mainteneur. Tout
+Une seule règle ne se discute pas : **personne ne pousse directement sur `master`**, pas même le moi. Tout
 passe par une pull request, et c'est là qu'on discute de ce qui entre.
 
 ## Le chemin d'une contribution

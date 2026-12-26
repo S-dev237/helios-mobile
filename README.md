@@ -43,6 +43,10 @@ npm test                          # demande les services
 
 Dans le terminal du faux suiveur, taper `battery_low` provoque ce défaut, et `none` y met fin.
 
+**En ligne.** Dans `server/`, `sh deploy/publish.sh <accès ssh> <adresse IP>` lance les tests, puis installe ou met à jour le
+serveur. L'application s'ouvre directement sur lui si son adresse est dans `.env` (modèle : `.env.example`) au moment où elle
+est construite ; pour une construction par EAS, la même variable se règle avec `npx eas-cli@latest env:create`.
+
 ## Notifications push et mises à jour
 
 Dans Expo Go et en simulation, les alertes sont des notifications locales. Le push et les mises à jour à distance

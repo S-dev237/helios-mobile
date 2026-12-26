@@ -6,8 +6,8 @@ date: 22 décembre 2026
 
 Ce document dit comment le serveur Helios est construit. Ce qu'il doit faire vient du cahier des charges v2, du cahier de
 conception et du WBS ; ce qu'il échange avec l'application est dans [`docs/api.md`](../api.md). Le programme
-est dans le dossier [`server`](../../server) et tourne sur un ordinateur, avec un faux suiveur ; il n'est pas encore
-installé en ligne (§12).
+est dans le dossier [`server`](../../server). Il est en ligne depuis le 22 décembre 2026, avec un **suiveur simulé** en
+attendant le vrai (§12).
 
 ## 1. Choix retenus
 
@@ -20,9 +20,9 @@ installé en ligne (§12).
 | Météo | Open-Meteo | Sans clé ; gratuit pour un usage non commercial, moins de 10 000 appels par jour |
 | Hébergement | Un serveur Debian, joint par son adresse IP | Déjà en ligne, avec nginx |
 
-Relevé sur ce serveur le 22 décembre 2026 : Debian 13, 4 cœurs, 4,6 Go de mémoire disponibles, 18 Go de disque libres,
-Node 22, PostgreSQL 17 et nginx. Il reste à y installer ChirpStack et sa passerelle logicielle (Gateway Bridge), Mosquitto,
-Redis et Grafana.
+Relevé sur ce serveur le 22 décembre 2026, après l'installation : Debian 13, 4 cœurs, 4,3 Go de mémoire disponibles, 16 Go de
+disque libres. `helios-server`, Mosquitto et Grafana y tournent. Il reste à installer ChirpStack, sa passerelle logicielle
+(Gateway Bridge) et Redis, quand la passerelle radio sera là.
 
 ## 2. Vue d'ensemble
 
@@ -67,7 +67,15 @@ qu'une fois : le téléphone et le serveur ne peuvent pas se contredire. Quatre 
 
 ## 3. Installation sur le serveur
 
-Une seule adresse, `https://<adresse IP>`, et un seul port public, le 443, déjà ouvert. Il n'y a pas de nom de domaine.
+Une seule adresse, `https://<adresse IP>`, et un seul port public, le 443, déjà ouvert. Il n'y a pas de nom de domaine. Une
+seule commande installe ou met à jour, depuis `server/` :
+
+```
+sh deploy/publish.sh <accès ssh> <adresse IP>
+```
+
+Elle lance les tests, envoie le programme, puis exécute `deploy/install.sh` sur le serveur. On peut la relancer sans risque :
+les données et les mots de passe déjà en place sont gardés.
 
 | Service | Écoute, en local seulement | Accès public | Plafond de mémoire |
 | -------------------- | ------------------------ | ---------------------------------------- | -------------------- |
@@ -78,24 +86,28 @@ Une seule adresse, `https://<adresse IP>`, et un seul port public, le 443, déj�
 | Mosquitto | 1883 | aucun | 64 Mo |
 | Redis | 6379 | aucun | 64 Mo |
 
-Le total des plafonds est d'environ 1,2 Go. Ce sont des limites à imposer, pas des mesures.
+Le total des plafonds est d'environ 1,2 Go. Mesuré après l'installation : 44 Mo pour `helios-server`, 2 Mo pour Mosquitto,
+209 Mo pour Grafana.
 
 **HTTPS sur une adresse IP.** L'application refuse le `http` hors du réseau local, car la clé opérateur y circulerait en
 clair. Il faut donc un certificat établi pour l'adresse IP elle-même :
 
-- Let's Encrypt en délivre gratuitement, valables environ six jours. Leur renouvellement doit donc être automatique, et
-  surveillé.
-- La version de certbot présente sur le serveur (4.0) ne sait pas les demander : il faut la 5.4 ou une plus récente.
+- Let's Encrypt en délivre gratuitement, valables environ six jours. Le renouvellement est donc automatique : il est tenté
+  quatre fois par jour (`helios-cert.timer`).
+- La version de certbot fournie par Debian (4.0) ne sait pas les demander : Helios a la sienne, dans `/opt/helios/certbot`, et
+  ses certificats sont à part, dans `/etc/helios/letsencrypt`.
+- La preuve demandée par Let's Encrypt est lue en http, sur le site qui répond déjà à cette adresse : si ce site disparaît ou
+  change de dossier, le renouvellement échoue.
 - Un appareil qui se connecte à une adresse IP n'annonce aucun nom de site. Dans nginx, le site de Helios doit donc être celui
   par défaut du port 443.
 
 **Ne pas gêner les services déjà présents**
 
 - Bases séparées, `helios` et `chirpstack`, avec leurs propres comptes, limités à 10 connexions chacun.
-- Plafonds imposés par systemd, et par pm2 pour `helios-server`.
+- Un service systemd par programme, avec son plafond de mémoire et un compte sans droits.
 - Un fichier nginx séparé, vérifié par `nginx -t` avant chaque rechargement.
 - Gateway Bridge écoute par défaut sur le port 3001, déjà pris sur ce serveur : d'où le 3002.
-- Le disque est plein à 75 % : les journaux sont limités et une alerte part à 85 %.
+- Le disque est plein à 79 % après l'installation (Grafana en prend 1,4 Go) : à surveiller.
 
 **La passerelle radio** doit savoir parler **Basics Station** : la liaison passe alors par le port 443, chiffrée, avec une
 clé propre à la passerelle. Le protocole plus ancien (Semtech UDP) n'est ni chiffré ni authentifié, et demanderait un port
@@ -253,18 +265,20 @@ Les alertes ne sont pas réglées dans Grafana : elles auraient alors deux sourc
 - **Commandes et acquittements** : clé opérateur obligatoire. Les lectures sont libres, comme prévu dans `docs/api.md`.
 - nginx limite le nombre de requêtes par adresse. Le nombre de téléphones inscrits est plafonné à 100.
 - Grafana : un compte par personne, inscription fermée, accès anonyme coupé.
-- Clés LoRaWAN : OTAA, une clé propre au suiveur, jamais dans le dépôt. Les autres secrets sont dans un fichier `.env`
-  lisible par le seul compte du service.
+- Clés LoRaWAN : OTAA, une clé propre au suiveur, jamais dans le dépôt. Les autres secrets sont dans
+  `/etc/helios`, lisibles par le seul administrateur.
 
 ## 10. Exploitation
 
-- **Sauvegarde** : chaque nuit, `pg_dump` des bases `helios` et `chirpstack` (celle-ci contient les clés du suiveur), 14 jours
-  gardés, **avec une copie hors du serveur**. Une restauration est essayée avant la campagne de mesures.
-- **Si le serveur tombe** : pm2 et systemd relancent les services. Mais un serveur éteint ne peut pas prévenir, et les
+- **Sauvegarde** : chaque nuit, `pg_dump` de la base `helios`, 14 jours gardés dans `/var/backups/helios`. La base `chirpstack`,
+  qui contiendra les clés du suiveur, s'y ajoutera. **Il manque encore une copie hors du serveur**, et l'essai d'une
+  restauration avant la campagne de mesures.
+- **Si le serveur tombe** : systemd relance les services. Mais un serveur éteint ne peut pas prévenir, et les
   téléphones inscrits ne surveillent plus eux-mêmes. Un service externe doit donc interroger `/v1/health` et envoyer un
   courriel en cas d'échec. Cette route vérifie la base et Mosquitto.
-- **Mise à jour** : tests, envoi du programme en un seul fichier, redémarrage par pm2, vérification de `/v1/health`, et retour
-  à la version précédente en cas d'échec.
+- **Mise à jour** : `deploy/publish.sh` lance les tests, envoie le programme, vérifie `/v1/health` et remet la version
+  précédente si la nouvelle ne répond pas.
+- **Journaux** : `journalctl -u helios-server`.
 
 ## 11. Essais
 
@@ -290,10 +304,17 @@ tableau, et la portée radio, attendent le suiveur réel.
 3. **Météo, alertes et notifications** (6.3, 6.5).
 4. **Commandes** (6.7).
 5. **Grafana** (6.6).
-6. **Installation** sur le serveur (6.8.1).
+6. **Installation** sur le serveur (6.8.1), sauf ChirpStack.
 7. **Passerelle et suiveur réels**, puis essais du §11.
 
-Les étapes 1 à 5 sont faites, sur un ordinateur. Rien n'est installé sur le serveur avant l'étape 6.
+Les étapes 1 à 6 sont faites. ChirpStack s'installe avec l'étape 7.
+
+**Le suiveur simulé.** Le service `helios-demo` joue le suiveur, sa passerelle et ChirpStack. L'application l'affiche sous le nom
+« Helios (simulation) » : ses mesures sont inventées, seule la météo est vraie. Quand le vrai suiveur arrive :
+
+1. l'enregistrer dans `trackers` sous l'identifiant `helios-1` : l'application passe à lui tout de suite ;
+2. mettre l'identifiant de l'application ChirpStack dans `/etc/helios/server.env` ;
+3. arrêter la simulation avec `systemctl disable --now helios-demo`, puis effacer les lignes du suiveur `simulation`.
 
 ## 13. À décider
 
